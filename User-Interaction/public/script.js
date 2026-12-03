@@ -1,3 +1,4 @@
+const GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
 const $ = s => document.querySelector(s);
 
 // Countdown to the next 8:00 AM IST (= 02:30 UTC)
@@ -13,28 +14,23 @@ document.querySelectorAll('[data-modal]').forEach(a =>
   a.addEventListener('click', e => { e.preventDefault(); $('#' + a.dataset.modal).showModal(); }));
 
 const say = (text, ok) => { const m = $('#msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; };
-const valid = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+$('#consent').addEventListener('change', e => $('#gbtn').classList.toggle('off', !e.target.checked));
 
-$('#form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.target, email = f.email.value.trim();
-  if (!f.name.value.trim() || !valid(email)) return say('Enter your name and a valid email address.');
-  if (!f.consent.checked) return say('Please tick the consent box to subscribe.');
-  $('#go').disabled = true; say('Sending your confirmation email...', true);
+async function onGoogle(res) {
+  if (!$('#consent').checked) return say('Please tick the consent box first.');
+  say('Subscribing you...', true);
   try {
     const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: f.name.value, email, consent: true, website: f.website.value }) });
+      body: JSON.stringify({ credential: res.credential, consent: true }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
-    f.reset(); say('Almost done. Open the email we just sent (check spam too) and click the confirm button. Issues start only after you confirm.', true);
+    say(d.already ? 'You are already subscribed. See you at 8:00 AM IST.'
+      : `Welcome, ${d.name}! Check your inbox: a confirmation and your first issue are on the way.`, true);
   } catch (err) { say(err.message); }
-  $('#go').disabled = false;
-});
-
-// Brevo redirects here after the confirmation click: /?confirmed=1
-if (new URLSearchParams(location.search).get('confirmed')) {
-  $('#nt').textContent = 'You are confirmed. Welcome.';
-  $('#nx').textContent = 'Your first issue arrives at the next 8:00 AM IST. Every issue has an unsubscribe link if you ever want to leave.';
-  $('#notice').hidden = false; $('#notice').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  history.replaceState(null, '', location.pathname);
 }
+
+window.addEventListener('load', () => {
+  if (!window.google) return say('Google sign-in could not load. Refresh the page and try again.');
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle });
+  google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
+});

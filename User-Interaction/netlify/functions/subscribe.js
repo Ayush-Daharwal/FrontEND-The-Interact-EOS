@@ -1,27 +1,37 @@
-// Netlify Function: starts Brevo's double opt-in. Brevo emails the confirmation link and only
-// adds the person to your list after they click it, then redirects them to BREVO_CONFIRM_REDIRECT_URL.
-const { BREVO_API_KEY: KEY, BREVO_LIST_ID: LIST, BREVO_DOI_TEMPLATE_ID: TPL, BREVO_CONFIRM_REDIRECT_URL: REDIR } = process.env;
+// Google sign-in proves the person owns the email. We then add them to the Brevo list,
+// send an info-only confirmation email, and ask GitHub Actions to send them the latest issue.
+const { BREVO_API_KEY: KEY, BREVO_LIST_ID: LIST, GOOGLE_CLIENT_ID: GID, SENDER_EMAIL, SENDER_NAME = 'The Interact EOS',
+  GITHUB_TOKEN: GH, GITHUB_REPO: REPO } = process.env;
 const out = (c, o) => ({ statusCode: c, headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) });
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const brevo = (path, method = 'GET', body) => fetch('https://api.brevo.com/v3' + path, { method,
+  headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' }, body: body && JSON.stringify(body) });
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 exports.handler = async ev => {
   if (ev.httpMethod !== 'POST') return out(405, { error: 'Method not allowed' });
   let d; try { d = JSON.parse(ev.body); } catch { return out(400, { error: 'Bad request' }); }
-  if (d.website) return out(200, { ok: true }); // honeypot: bots fill this hidden field
-  const email = String(d.email || '').trim().toLowerCase();
-  const [first, ...rest] = String(d.name || '').trim().slice(0, 60).split(/\s+/);
-  if (!EMAIL.test(email) || !first || d.consent !== true)
-    return out(400, { error: 'Enter your name, a valid email and accept the consent box.' });
-  if (![KEY, LIST, TPL, REDIR].every(Boolean)) { console.error('Missing Netlify env vars'); return out(500, { error: 'Server is not configured yet.' }); }
+  if (d.consent !== true || !d.credential) return out(400, { error: 'Please tick the consent box and sign in with Google.' });
+  if (![KEY, LIST, GID, SENDER_EMAIL].every(Boolean)) { console.error('Missing env vars'); return out(500, { error: 'Server is not configured yet.' }); }
   try {
-    const r = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', {
-      method: 'POST',
-      headers: { 'api-key': KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ email, attributes: { FNAME: first, LNAME: rest.join(' ') },
-        includeListIds: [Number(LIST)], templateId: Number(TPL), redirectionUrl: REDIR })
-    });
-    if (r.ok) return out(200, { ok: true });
-    console.error('Brevo', r.status, await r.text());
-    return out(400, { error: "We couldn't start your subscription. If you already subscribed, you're all set." });
+    const g = await (await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(d.credential))).json();
+    if (g.aud !== GID || g.email_verified !== 'true' || !g.email) return out(401, { error: 'Google sign-in could not be verified. Please try again.' });
+    const email = g.email.toLowerCase(), first = g.given_name || g.name || 'there', last = g.family_name || '';
+
+    const cur = await brevo('/contacts/' + encodeURIComponent(email));
+    if (cur.ok) { const c = await cur.json(); if ((c.listIds || []).includes(Number(LIST)) && !c.emailBlacklisted) return out(200, { ok: true, already: true, name: first }); }
+
+    const r = await brevo('/contacts', 'POST', { email, attributes: { FNAME: first, LNAME: last }, listIds: [Number(LIST)], emailBlacklisted: false, updateEnabled: true });
+    if (!r.ok) throw new Error('brevo ' + r.status + ' ' + await r.text());
+
+    await brevo('/smtp/email', 'POST', { sender: { name: SENDER_NAME, email: SENDER_EMAIL }, to: [{ email }], subject: 'Your subscription is confirmed',
+      htmlContent: `<p>Hi ${esc(first)},</p><p>You are now subscribed to The Interact EOS. Your first issue is on its way, and after that you will get one every morning at 8:00 AM IST.</p><p>You can unsubscribe anytime using the link at the bottom of any issue.</p>` });
+
+    if (GH && REPO) {
+      const x = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/send-latest.yml/dispatches`, { method: 'POST',
+        headers: { authorization: 'Bearer ' + GH, accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+        body: JSON.stringify({ ref: 'main', inputs: { email } }) });
+      if (!x.ok) console.error('GitHub dispatch failed', x.status, await x.text());
+    }
+    return out(200, { ok: true, name: first });
   } catch (e) { console.error(e); return out(500, { error: 'Server error. Please try again later.' }); }
 };

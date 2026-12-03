@@ -61,3 +61,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog p{margin:12px 0;font-size:.98r
 .facts span{font-size:.85rem;color:var(--mut)}
 @media(max-width:760px){.steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+.signin{display:grid;gap:20px;margin-top:22px}
+#gbtn{display:flex;justify-content:center;min-height:44px;transition:opacity .3s}
+#gbtn.off{opacity:.35;pointer-events:none}
+#msg{text-align:center}
