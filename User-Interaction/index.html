@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Interact EOS | A calm morning brief of tech news</title>
+<meta name="description" content="One calm email at 8:00 AM IST with the day's AI and tech news, summarized and sourced. Free. Unsubscribe anytime.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="nav">
+  <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#2f7f6f" stroke-width="2"/><path d="M5 17c3-5 6-5 9 0s6 5 9 0" fill="none" stroke="#e58f62" stroke-width="2.4" stroke-linecap="round"/></svg>The Interact EOS</a>
+  <nav><a href="#how">How it works</a><a class="btn sm" href="#subscribe">Subscribe</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="copy">
+      <p class="pill">Next issue in <b id="count">--:--:--</b> &middot; 8:00 AM IST</p>
+      <h1>Start your morning calm, and caught up on tech.</h1>
+      <p class="lead">One short email every morning: the day's AI and tech news, summarized by AI and linked to the original sources. Read it with your tea. Done by 8:05.</p>
+      <a class="btn" href="#subscribe">Get the morning brief</a>
+    </div>
+    <article class="paper float" aria-label="Sample issue">
+      <p class="tag">Sample issue (illustrative)</p>
+      <h3>Good morning. Here is your brief.</h3>
+      <p><b>A new open model tops a coding benchmark.</b> Why it matters, in two plain sentences.</p>
+      <p><b>A popular framework ships a major release.</b> What changed and what to try first.</p>
+      <p class="tiny">Sources linked in every story. Unsubscribe link in every email.</p>
+    </article>
+  </section>
+
+  <section id="notice" class="card narrow" hidden><h2 id="nt"></h2><p id="nx"></p></section>
+
+  <section id="subscribe" class="card narrow">
+    <h2>Stay Updated</h2>
+    <p>Join free. We will email you a confirmation link. You only start receiving issues after you click it.</p>
+    <form id="form" novalidate>
+      <label>Your name<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Email address<input name="email" type="email" required autocomplete="email"></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input type="checkbox" name="consent" required>
+        <span>I agree to receive a daily email from The Interact EOS and accept the <a href="#" data-modal="privacy">Privacy Policy</a> and <a href="#" data-modal="terms">Terms</a>. I can unsubscribe anytime.</span></label>
+      <button class="btn" id="go">Subscribe for free</button>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="how" class="wrap">
+    <h2>Three quiet steps</h2>
+    <ol class="steps">
+      <li><b>You confirm.</b> Subscribe, then click the button in the confirmation email.</li>
+      <li><b>We read the news.</b> Each night our pipeline gathers new posts from AI labs, blogs and videos, and Gemini summarizes them.</li>
+      <li><b>You get one email.</b> It lands at 8:00 AM IST with a link to every original source.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer>
+  <p class="stay">Stay Updated</p>
+  <p>Just made for you by <b>Ayush Daharwal</b> <span aria-label="with love">&hearts;</span></p>
+  <p class="tiny leave">Not for you anymore? <button type="button" class="leave-btn" data-modal="unsub">Unsubscribe</button></p>
+  <p class="tiny"><a href="#" data-modal="privacy">Privacy</a> | <a href="#" data-modal="terms">Terms</a> | <a href="#" data-modal="legal">Disclaimer &amp; Copyright</a></p>
+  <p class="tiny">&copy; 2026 The Interact EOS. Sender address: <!-- REPLACE --> Your Name, Your City, India.</p>
+</footer>
+
+<dialog id="unsub"><form method="dialog"><h3>Leaving so soon?</h3>
+<p>Every issue we send has an <b>Unsubscribe</b> link at the bottom. Click it and you are removed right away.</p>
+<p>Cannot find an email? Write to us from the address you subscribed with and we will remove you.</p>
+<p><a class="leave-btn solid" href="mailto:team.interact.ai@gmail.com?subject=Unsubscribe&amp;body=Please%20remove%20me%20from%20The%20Interact%20EOS.">Email us to unsubscribe</a></p>
+<button class="btn sm">Stay subscribed</button></form></dialog>
+<dialog id="privacy"><form method="dialog"><h3>Privacy Policy</h3>
+<p>We collect your name and email only to send the daily issue. They are stored with our email provider, Brevo, and the site is hosted on Netlify. We never sell your data or use it for advertising.</p>
+<p>Our legal basis is your consent (India's DPDP Act 2023 and, where applicable, GDPR), confirmed by double opt-in. You can withdraw it anytime with the unsubscribe link in every email. To access, correct or delete your data, write to team.interact.ai@gmail.com.</p>
+<p>This site sets no tracking cookies. Our host may log IP addresses for security.</p><button class="btn sm">Close</button></form></dialog>
+<dialog id="terms"><form method="dialog"><h3>Terms of Use</h3>
+<p>The Interact EOS is a free service provided "as is", with no guarantee of delivery, timing or accuracy. Issues are AI-generated summaries for general information, not professional, legal or financial advice.</p>
+<p>Do not misuse the service (bots, fake sign-ups, abuse). We may change or stop it at any time. These terms are governed by the laws of India.</p><button class="btn sm">Close</button></form></dialog>
+<dialog id="legal"><form method="dialog"><h3>Disclaimer &amp; Copyright</h3>
+<p>Issues contain short, AI-generated summaries that link to the original sources. Articles, videos, names and trademarks belong to their owners, and no affiliation or endorsement is implied. AI can make mistakes, so verify important facts at the source.</p>
+<p>Site design and code &copy; 2026 Ayush Daharwal. Rights holders may request removal at team.interact.ai@gmail.com.</p><button class="btn sm">Close</button></form></dialog>
+<script src="script.js"></script>
+</body>
+</html>
