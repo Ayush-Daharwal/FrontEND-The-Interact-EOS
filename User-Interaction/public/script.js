@@ -1,4 +1,3 @@
-const GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
 const $ = s => document.querySelector(s);
 
 // Countdown to the next 8:00 AM IST (= 02:30 UTC)
@@ -29,8 +28,28 @@ async function onGoogle(res) {
   } catch (err) { say(err.message); }
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
   if (!window.google) return say('Google sign-in could not load. Refresh the page and try again.');
-  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle });
-  google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
+
+  try {
+    const response = await fetch('/api/config');
+    const config = await response.json().catch(() => ({}));
+    if (!response.ok || !config.googleClientId) {
+      throw new Error(config.message || 'Google sign-in is unavailable.');
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: config.googleClientId,
+      callback: onGoogle,
+    });
+    window.google.accounts.id.renderButton($('#gbtn'), {
+      theme: 'filled_black',
+      size: 'large',
+      shape: 'pill',
+      text: 'continue_with',
+      width: 280,
+    });
+  } catch (error) {
+    say(error instanceof Error ? error.message : 'Google sign-in is unavailable.');
+  }
 });

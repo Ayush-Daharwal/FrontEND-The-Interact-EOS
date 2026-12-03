@@ -23,8 +23,9 @@ exports.handler = async ev => {
     const r = await brevo('/contacts', 'POST', { email, attributes: { FNAME: first, LNAME: last }, listIds: [Number(LIST)], emailBlacklisted: false, updateEnabled: true });
     if (!r.ok) throw new Error('brevo ' + r.status + ' ' + await r.text());
 
-    await brevo('/smtp/email', 'POST', { sender: { name: SENDER_NAME, email: SENDER_EMAIL }, to: [{ email }], subject: 'Your subscription is confirmed',
-      htmlContent: `<p>Hi ${esc(first)},</p><p>You are now subscribed to The Interact EOS. Your first issue is on its way, and after that you will get one every morning at 8:00 AM IST.</p><p>You can unsubscribe anytime using the link at the bottom of any issue.</p>` });
+    const confirmation = await brevo('/smtp/email', 'POST', { sender: { name: SENDER_NAME, email: SENDER_EMAIL }, to: [{ email }], subject: 'Your subscription is confirmed',
+      htmlContent: `<p>Hi ${esc(first)},</p><p>You are now subscribed to The Interact EOS. Scheduled issues are delivered at 8:00 AM IST.</p><p>You can unsubscribe anytime using the link at the bottom of any issue.</p>` });
+    if (!confirmation.ok) throw new Error('Brevo could not send the subscription confirmation.');
 
     if (GH && REPO) {
       const x = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/send-latest.yml/dispatches`, { method: 'POST',
