@@ -2,7 +2,7 @@
 
 ## Netlify deployment
 
-The Netlify site in this repository is the `User-Interaction` app. The root `netlify.toml` sets `User-Interaction` as the build base, publishes its `public` directory, and deploys its `netlify/functions`. The `ai-news-aggregator` submodule is separate from this frontend; Netlify needs a valid GitHub submodule mapping to check out the parent repository.
+The Netlify site in this repository is the `User-Interaction` app. The root `netlify.toml` sets `User-Interaction` as the build base, publishes its `public` directory, and deploys its `netlify/functions`. The separate local `ai-news-aggregator` checkout is not part of this frontend deployment and is ignored by the parent repository.
 
 Use **Configure manually** in Netlify. Leave the Base directory blank in the UI because it is set in the root `netlify.toml`; leave the build command blank. The publish and functions directories are configured there too.
 
